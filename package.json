@@ -8,6 +8,7 @@
     "test": "node --test"
   },
   "dependencies": {
+    "brand-footer-kit": "github:Jeffrey0117/brand-footer-kit",
     "express": "^4.19.2",
     "jwks-verify-kit": "github:Jeffrey0117/jwks-verify-kit#v0.4.5",
     "paywall-kit": "github:Jeffrey0117/paywall-kit",

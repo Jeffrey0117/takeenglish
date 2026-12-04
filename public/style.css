@@ -583,3 +583,8 @@ body.searching .nav-corner { display: none; }
 .plan-buy { align-self: stretch; padding: 13px; background: var(--yellow); border: 0; color: #000; font-size: 16px; font-weight: 900; letter-spacing: 2px; cursor: pointer; }
 .plan-buy:hover { background: #fff; }
 @media (max-width: 640px) { .plans-grid { grid-template-columns: 1fr; } .plan-pro { order: -1; } }
+
+/* 站長卡(brand-footer-kit):置中放在頁尾上方,只覆寫它的顏色變數 */
+.owner-card-wrap { display: flex; justify-content: center; padding: 0 24px; margin-top: 40px; }
+.owner-card-wrap:empty { display: none; }
+.owner-card-wrap .bfk-owner { --bfk-fg: var(--text); --bfk-muted: var(--muted); --bfk-line: var(--line); --bfk-card: var(--card); --bfk-accent: var(--yellow); width: 100%; }

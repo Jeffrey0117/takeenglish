@@ -1,3 +1,4 @@
+const fs = require('fs')
 const path = require('path')
 const express = require('express')
 const createRateLimiter = require('ratelimit-kit')
@@ -97,7 +98,9 @@ function createApp({
     : createSongImporter(),
   letmeuse = {},
   // 廣告位:兩個都設好而且格式對才會出現在頁面上
-  ads = { client: process.env.ADSENSE_CLIENT || '', slot: process.env.ADSENSE_SLOT || '' }
+  ads = { client: process.env.ADSENSE_CLIENT || '', slot: process.env.ADSENSE_SLOT || '' },
+  // 站長卡(brand-footer-kit startOwnerCard):頁面裡的 <!--owner-card--> 送出前換成卡片
+  ownerCard = null
 }) {
   if (!tokens) throw new Error('createApp needs media tokens')
 
@@ -128,18 +131,27 @@ function createApp({
 
   // 帶片語的首頁(/?q=…)由這裡送出,<head> 換成那句片語的預覽;其他照常走靜態檔。
   // 要排在 express.static 前面,不然首頁會先被靜態檔接走。
-  app.get('/', async (req, res, next) => {
-    if (req.query.q === undefined) return next()
-    const html = limiter.check(`share:${clientIp(req)}`, 60).allowed ? await sharePage.render(req.query.q) : null
-    if (!html) return next()
+  // 頁面一律從這裡送,好把 <!--owner-card--> 換成站長卡(伺服器端寫進 HTML,爬蟲看得到)
+  const withOwnerCard = (html) => (ownerCard ? ownerCard.inject(html) : html.replace('<!--owner-card-->', ''))
+  const sendPage = (res, file) => {
+    const html = fs.readFileSync(path.join(PUBLIC_DIR, file), 'utf8')
     res.set('Cache-Control', 'public, max-age=0')
-    return res.type('html').send(html)
+    return res.type('html').send(withOwnerCard(html))
+  }
+
+  app.get('/', async (req, res, next) => {
+    if (req.query.q === undefined) return sendPage(res, 'index.html')
+    const html = limiter.check(`share:${clientIp(req)}`, 60).allowed ? await sharePage.render(req.query.q) : null
+    if (!html) return sendPage(res, 'index.html')
+    res.set('Cache-Control', 'public, max-age=0')
+    return res.type('html').send(withOwnerCard(html))
   })
 
-  app.get('/watch', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'watch.html')))
-  app.get('/lessons', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'lessons.html')))
-  app.get('/type', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'type.html')))
-  app.get('/me', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'me.html')))
+  app.get('/index.html', (req, res) => sendPage(res, 'index.html'))
+  app.get('/watch', (req, res) => sendPage(res, 'watch.html'))
+  app.get('/lessons', (req, res) => sendPage(res, 'lessons.html'))
+  app.get('/type', (req, res) => sendPage(res, 'type.html'))
+  app.get('/me', (req, res) => sendPage(res, 'me.html'))
 
   app.use(express.static(PUBLIC_DIR))
 

@@ -12,6 +12,7 @@ const { createApp } = require('./src/app')
 const { createClipcafeClient } = require('./src/clipcafe-client')
 const { createAuth } = require('./src/auth')
 const { createJwksCache } = require('./src/jwks')
+const { createOwnerCard } = require('./src/owner-card')
 
 const PORT = Number.parseInt(process.env.PORT || '', 10) || 3300
 const CLIPCAFE_API_URL = process.env.CLIPCAFE_API_URL || 'http://localhost:3100'
@@ -61,7 +62,8 @@ const app = createApp({
   letmeuse: {
     appId: process.env.LETMEUSE_APP_ID || null,
     baseUrl: LETMEUSE_BASE_URL
-  }
+  },
+  ownerCard: createOwnerCard()
 })
 
 const server = app.listen(PORT, async () => {
