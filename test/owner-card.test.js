@@ -37,3 +37,11 @@ test('no owner card configured → the placeholder is just removed', async () =>
     assert.ok(!html.includes('bfk-owner'))
   })
 })
+
+// 播放頁右下角有播放控制,浮動的作品手機會擋到 → 這頁放 .bfk-nophone 關掉它
+test('/watch turns off the floating works phone', async () => {
+  await withServer({ ownerCard: fakeCard }, async (base) => {
+    const html = await (await fetch(base + '/watch')).text()
+    assert.match(html, /<i class="bfk-nophone" hidden><\/i>/)
+  })
+})
