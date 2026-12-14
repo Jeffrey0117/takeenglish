@@ -1,0 +1,15 @@
+{
+  "repo": 1,
+  "name": "takeenglish",
+  "what": "takeENGLISH — 搜一句英文片語,看影集電影怎麼說",
+  "kind": "service",
+  "work": {
+    "guide": "README.md",
+    "run": "npm start",
+    "test": "npm test"
+  },
+  "box": {
+    "node": "22",
+    "start": "node server.js"
+  }
+}
